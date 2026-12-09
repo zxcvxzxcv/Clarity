@@ -746,6 +746,53 @@ struct EditorView: View {
             .overlay(RoundedRectangle(cornerRadius: 9).stroke(StudioPalette.hairline, lineWidth: 0.8))
 
             VStack(alignment: .leading, spacing: 14) {
+                // One-Click Authentic Pixel Art Style Presets
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("빠른 스타일")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(StudioPalette.textSecondary)
+
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                        pixelStyleButton("클린 도트") {
+                            editor.params.pixelArtEnabled = true
+                            editor.params.pixelResolution = 64
+                            editor.params.pixelPalette = .auto
+                            editor.params.pixelColorCount = 12
+                            editor.params.pixelOutlineStrength = 0.45
+                            editor.params.pixelStylize = 0.75
+                            editor.params.pixelDitherStrength = 0.08
+                            editor.rerenderPreview(immediate: true)
+                        }
+                        pixelStyleButton("도트 RPG") {
+                            editor.params.pixelArtEnabled = true
+                            editor.params.pixelResolution = 64
+                            editor.params.pixelPalette = .rpg
+                            editor.params.pixelOutlineStrength = 0.55
+                            editor.params.pixelStylize = 0.80
+                            editor.params.pixelDitherStrength = 0.12
+                            editor.rerenderPreview(immediate: true)
+                        }
+                        pixelStyleButton("레트로 8-bit") {
+                            editor.params.pixelArtEnabled = true
+                            editor.params.pixelResolution = 48
+                            editor.params.pixelPalette = .retro8Bit
+                            editor.params.pixelOutlineStrength = 0.50
+                            editor.params.pixelStylize = 0.85
+                            editor.params.pixelDitherStrength = 0.25
+                            editor.rerenderPreview(immediate: true)
+                        }
+                        pixelStyleButton("게임보이") {
+                            editor.params.pixelArtEnabled = true
+                            editor.params.pixelResolution = 56
+                            editor.params.pixelPalette = .gameboy
+                            editor.params.pixelOutlineStrength = 0.35
+                            editor.params.pixelStylize = 0.70
+                            editor.params.pixelDitherStrength = 0.40
+                            editor.rerenderPreview(immediate: true)
+                        }
+                    }
+                }
+
                 // Dot Resolution
                 VStack(alignment: .leading, spacing: 8) {
                     StudioSliderRow(
@@ -783,6 +830,40 @@ struct EditorView: View {
                             .buttonStyle(.plain)
                         }
                     }
+                }
+                .padding(12)
+                .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 9))
+                .overlay(RoundedRectangle(cornerRadius: 9).stroke(StudioPalette.hairline, lineWidth: 0.8))
+
+                // Pixel Art Feel Controls: Outline + Edge/Color Stylization
+                VStack(spacing: 12) {
+                    StudioSliderRow(
+                        title: "윤곽선 (1px 도트 선)",
+                        valueText: "\(Int(editor.params.pixelOutlineStrength * 100))%",
+                        value: Binding(
+                            get: { editor.params.pixelOutlineStrength },
+                            set: { val in
+                                editor.params.pixelArtEnabled = true
+                                editor.params.pixelOutlineStrength = val
+                                editor.rerenderPreview(immediate: false)
+                            }
+                        ),
+                        range: 0.0...1.0
+                    )
+
+                    StudioSliderRow(
+                        title: "도트화 강조 (색감 · 정리)",
+                        valueText: "\(Int(editor.params.pixelStylize * 100))%",
+                        value: Binding(
+                            get: { editor.params.pixelStylize },
+                            set: { val in
+                                editor.params.pixelArtEnabled = true
+                                editor.params.pixelStylize = val
+                                editor.rerenderPreview(immediate: false)
+                            }
+                        ),
+                        range: 0.0...1.0
+                    )
                 }
                 .padding(12)
                 .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 9))
@@ -841,7 +922,7 @@ struct EditorView: View {
                             .foregroundStyle(StudioPalette.textSecondary)
 
                         HStack(spacing: 5) {
-                            ForEach([4, 8, 16, 32, 64], id: \.self) { count in
+                            ForEach([6, 12, 16, 24, 32], id: \.self) { count in
                                 let active = (editor.params.pixelColorCount == count)
                                 Button {
                                     editor.params.pixelArtEnabled = true
@@ -865,7 +946,7 @@ struct EditorView: View {
                 // Dithering & Grid
                 VStack(spacing: 12) {
                     StudioSliderRow(
-                        title: "디더링 (레트로 명암)",
+                        title: "디더링 (레트로 패턴)",
                         valueText: "\(Int(editor.params.pixelDitherStrength * 100))%",
                         value: Binding(
                             get: { editor.params.pixelDitherStrength },
@@ -890,6 +971,19 @@ struct EditorView: View {
             }
             .opacity(editor.params.pixelArtEnabled ? 1.0 : 0.55)
         }
+    }
+
+    private func pixelStyleButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 7.5)
+                .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(StudioPalette.hairline, lineWidth: 0.8))
+                .foregroundStyle(StudioPalette.textPrimary)
+        }
+        .buttonStyle(.plain)
     }
 
     private func colorFromHex(_ hex: UInt32) -> Color {

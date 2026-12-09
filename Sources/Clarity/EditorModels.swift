@@ -37,6 +37,7 @@ enum EditorToolTab: String, CaseIterable, Identifiable {
 
 enum PixelPalettePreset: String, CaseIterable, Identifiable, Sendable {
     case auto
+    case rpg
     case gameboy
     case mono
     case retro8Bit
@@ -48,6 +49,7 @@ enum PixelPalettePreset: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .auto: return "자동"
+        case .rpg: return "도트 RPG"
         case .gameboy: return "게임보이"
         case .mono: return "모노"
         case .retro8Bit: return "8-bit"
@@ -59,6 +61,7 @@ enum PixelPalettePreset: String, CaseIterable, Identifiable, Sendable {
     var previewHexColors: [UInt32] {
         switch self {
         case .auto: return [0xD9D9DF, 0x8E8E96, 0x4E4E56, 0x1E1E22]
+        case .rpg: return [0xE43B44, 0xFEAE34, 0x63C74D, 0x0095E9]
         case .gameboy: return [0x9BBC0F, 0x8BAC0F, 0x306230, 0x0F380F]
         case .mono: return [0xF2F2F5, 0xA4A4AC, 0x4E4E54, 0x0E0E10]
         case .retro8Bit: return [0xFF004D, 0xFFA300, 0x00E436, 0x29ADFF]
@@ -279,10 +282,12 @@ struct EditorParameters: Equatable, Sendable {
     var filterIntensity: Double = 1.0
 
     var pixelArtEnabled: Bool = false
-    var pixelResolution: Int = 72
+    var pixelResolution: Int = 64
     var pixelPalette: PixelPalettePreset = .auto
-    var pixelColorCount: Int = 16
-    var pixelDitherStrength: Double = 0.35
+    var pixelColorCount: Int = 12
+    var pixelOutlineStrength: Double = 0.45
+    var pixelStylize: Double = 0.70
+    var pixelDitherStrength: Double = 0.10
     var pixelGridVisible: Bool = false
 
     var brushStrokes: [BrushStroke] = []

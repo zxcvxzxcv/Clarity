@@ -121,7 +121,7 @@ final class EditorRenderer {
             }
         }
 
-        // 3.5. Pixel Art Conversion (authentic quantized dot-art with optional Bayer dithering & grid)
+        // 3.5. Pixel Art Conversion (edge-preserving, K-Means++, 1px ink outline, despeckle)
         if params.pixelArtEnabled {
             if let prePixelCG = ciContext.createCGImage(ci, from: ci.extent),
                let pixelCG = PixelArtProcessor.apply(
@@ -129,6 +129,8 @@ final class EditorRenderer {
                 resolution: params.pixelResolution,
                 palettePreset: params.pixelPalette,
                 colorCount: params.pixelColorCount,
+                outlineStrength: params.pixelOutlineStrength,
+                stylizeStrength: params.pixelStylize,
                 ditherStrength: params.pixelDitherStrength,
                 showGrid: params.pixelGridVisible
                ) {
